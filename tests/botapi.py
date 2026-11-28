@@ -40,6 +40,23 @@ from aiogram.types import InlineKeyboardButton, InlineKeyboardMarkup, TelegramOb
 TEST_TOKEN = "42:TEST-TOKEN"  # not a real token
 BOT_ID = 42
 
+#: The bot-only fields getMe returns on top of the user fields. aiogram 3.34 parses getMe as
+#: BotFullInfo, where every one of them is required.
+BOT_CAPABILITIES = {
+    "can_join_groups": True,
+    "can_read_all_group_messages": False,
+    "supports_guest_queries": False,
+    "supports_inline_queries": False,
+    "needs_inline_query_location": False,
+    "can_connect_to_business": False,
+    "has_main_web_app": False,
+    "has_topics_enabled": False,
+    "allows_users_to_create_topics": False,
+    "has_topic_sidebar": False,
+    "can_manage_bots": False,
+    "supports_join_request_queries": False,
+}
+
 #: What a scripted answer may be: a result (object, raw dict, bool), or a callable that gets
 #: the method and returns one (or raises).
 Answer = Any | Callable[[TelegramMethod[Any]], Any]
@@ -154,7 +171,7 @@ class MockedSession(BaseSession):
                 "text": method.text,
             }
         if isinstance(method, GetMe):
-            return me
+            return {**me, **BOT_CAPABILITIES}
         if isinstance(method, GetChat):
             return {
                 "id": method.chat_id,

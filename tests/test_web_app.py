@@ -192,7 +192,8 @@ async def test_an_update_aiogram_cannot_read_is_acknowledged_and_logged(
 
     assert response.status_code == 200  # Telegram must not resend it forever
     await telegram.drain()
-    assert "telegram update 5 was not handled" in caplog.text
+    # Since 3.34 aiogram drops an update it cannot validate and logs it itself.
+    assert "Update id=5 is skipped because it can't be validated" in caplog.text
 
 
 async def test_drain_waits_for_handlers_and_cancels_the_stuck_ones(bot: Bot) -> None:
